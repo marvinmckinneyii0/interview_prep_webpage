@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interview Prep</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f5f7fa;
+      color: #1a1a2e;
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #fff;
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+    header h1 { font-size: 2rem; letter-spacing: 0.5px; }
+    header p  { margin-top: 0.5rem; color: #a0aec0; font-size: 1rem; }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      background: #16213e;
+      padding: 0.75rem 1rem;
+    }
+    nav a {
+      color: #90cdf4;
+      text-decoration: none;
+      font-size: 0.875rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      transition: background 0.2s;
+    }
+    nav a:hover { background: rgba(144, 205, 244, 0.15); }
+
+    main {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem 3rem;
+    }
+
+    section { margin-bottom: 2.5rem; }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #2d3748;
+      border-left: 4px solid #4299e1;
+      padding-left: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Question cards */
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 1.1rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .card-header:hover { background: #ebf8ff; }
+    .card-header .question { font-weight: 500; flex: 1; }
+    .card-header .badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      margin-left: 0.75rem;
+      white-space: nowrap;
+    }
+    .badge-easy   { background: #c6f6d5; color: #276749; }
+    .badge-medium { background: #fefcbf; color: #744210; }
+    .badge-hard   { background: #fed7d7; color: #9b2c2c; }
+    .chevron { font-size: 0.75rem; color: #718096; margin-left: 0.5rem; transition: transform 0.2s; }
+    .card-body {
+      display: none;
+      padding: 0 1.1rem 1rem;
+      color: #4a5568;
+      font-size: 0.925rem;
+    }
+    .card-body p { margin-top: 0.5rem; }
+    .card-body pre {
+      background: #2d3748;
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 0.85rem;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      margin-top: 0.75rem;
+      line-height: 1.5;
+    }
+    .card.open .card-body { display: block; }
+    .card.open .chevron { transform: rotate(90deg); }
+
+    /* Checklist */
+    .checklist { list-style: none; }
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      background: #fff;
+      border-radius: 8px;
+      padding: 0.7rem 1rem;
+      margin-bottom: 0.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+    }
+    .checklist input[type="checkbox"] {
+      margin-top: 0.15rem;
+      width: 1rem;
+      height: 1rem;
+      flex-shrink: 0;
+      cursor: pointer;
+      accent-color: #4299e1;
+    }
+    .checklist label { cursor: pointer; font-size: 0.925rem; }
+    .checklist input:checked + label { text-decoration: line-through; color: #a0aec0; }
+
+    /* Progress bar */
+    .progress-wrap { margin-bottom: 1.25rem; }
+    .progress-label { font-size: 0.85rem; color: #718096; margin-bottom: 0.35rem; }
+    .progress-bar-bg {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #4299e1, #63b3ed);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.3s;
+    }
+
+    /* Timer */
+    #timer-section { text-align: center; }
+    #timer-display {
+      font-size: 3rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #2d3748;
+      margin: 0.5rem 0;
+    }
+    .timer-controls { display: flex; justify-content: center; gap: 0.75rem; margin-top: 0.75rem; }
+    button {
+      padding: 0.55rem 1.25rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.85; }
+    .btn-primary { background: #4299e1; color: #fff; }
+    .btn-danger  { background: #fc8181; color: #fff; }
+    .btn-neutral { background: #e2e8f0; color: #4a5568; }
+
+    /* Notes */
+    #notes-area {
+      width: 100%;
+      min-height: 140px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 0.85rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    #notes-area:focus { border-color: #4299e1; }
+    .notes-actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.8rem;
+      color: #a0aec0;
+      border-top: 1px solid #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Interview Prep</h1>
+  <p>Data Structures &middot; Algorithms &middot; Behavioral &middot; System Design</p>
+</header>
+
+<nav>
+  <a href="#dsa">DSA</a>
+  <a href="#behavioral">Behavioral</a>
+  <a href="#system-design">System Design</a>
+  <a href="#checklist">Checklist</a>
+  <a href="#timer">Timer</a>
+  <a href="#notes">Notes</a>
+</nav>
+
+<main>
+
+  <!-- DSA Section -->
+  <section id="dsa">
+    <h2 class="section-title">Data Structures &amp; Algorithms</h2>
+
+    <div class="card" onclick="toggleCard(this)">
+      <div class="card-header">
+        <span class="question">Reverse a linked list in-place</span>
+        <span class="badge badge-easy">Easy</span>
+        <span class="chevron">&#9658;</span>
+      </div>
+      <div class="card-body">
+        <p>Iterate through the list, reversing the <code>next</code> pointer of each node. Keep track of <code>prev</code>, <code>current</code>, and <code>next</code>.</p>
+        <pre>def reverse_list(head):
+    prev = None
+    curr = head
+    while curr:
+        next_node = curr.next
+        curr.next = prev
+        prev = curr
+        curr = next_node
+    return prev   # new head</pre>
+        <p>Time: O(n) &mdash; Space: O(1)</p>
+      </div>
+    </div>
+
+    <div class="card" onclick="toggleCard(this)">
+      <div class="card-header">
+        <span class="question">Two Sum (find indices of two numbers that add to a target)</span>
+        <span class="badge badge-easy">Easy</span>
+        <span class="chevron">&#9658;</span>
+      </div>
+      <div class="card-body">
+        <p>Use a hash map to store each number's index. For each element, check whether its complement (<code>target - num</code>) already exists in the map.</p>
+        <pre>def two_sum(nums, target):
+    seen = {}
+    for i, num in enumerate(nums):
+        complement = target - num
+        if complement in seen:
+            return [seen[complement], i]
+        seen[num] = i</pre>
+        <p>Time: O(n) &mdash; Space: O(n)</p>
+      </div>
+    </div>
+
+    <div class="card" onclick="toggleCard(this)">
+      <div class="card-header">
+        <span class="question">Binary search on a sorted array</span>
+        <span class="badge badge-easy">Easy</span>
+        <span class="chevron">&#9658;</span>
+      </div>
+      <div class="card-body">
+        <p>Maintain <code>lo</code> and <code>hi</code> pointers. At each step compare the middle element to the target.</p>
+        <pre>def binary_search(arr, target):
+    lo, hi = 0, len(arr) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1</pre>
+        <p>Time: O(log n) &mdash; Space: O(1)</p>
+      </div>
+    </div>
+
+    <div class="card" onclick="toggleCard(this)">
+      <div class="card-header">
+        <span class="question">BFS and DFS on a graph / tree</span>
+        <span class="badge badge-medium">Medium</span>
+        <span class="chevron">&#9658;</span>
+      </div>
+      <div class="card-body">
+        <p><strong>BFS</strong> uses a queue &mdash; good for shortest paths. <strong>DFS</strong> uses a stack (or recursion) &mdash; good for exploring all paths, cycle detection, topological sort.</p>
+        <pre># BFS
+from collections import deque
+def bfs(graph, start):
+    visited, queue = set([start]), deque([start])
+    while queue:
+        node = queue.popleft()
+        for neighbor in graph[node]:
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append(neighbor)
+
+# DFS (iterative)
+def dfs(graph, start):
+    visited, stack = set(), [start]
+    while stack:
+        node = stack.pop()
+        if node not in visited:
+            visited.add(node)
+            stack.extend(graph[node])</pre>
+        <p>Time: O(V + E) &mdash; Space: O(V)</p>
+      </div>
+    </div>
+
+    <div class="card" onclick="toggleCard(this)">
+      <div class="card-header">
+        <span class="question">Longest substring without repeating characters</span>
+        <span class="badge badge-medium">Medium</span>
+        <span class="chevron">&#9658;</span>
+      </div>
+      <div class="card-body">
+        <p>Use a sliding window with a hash map that tracks the last-seen index of each character. Advance the left pointer past the duplicate whenever one is found.</p>
+        <pre>def length_of_longest_substring(s):
+    seen = {}
+    left = max_len = 0
+    for right, ch in enumerate(s):
+        if ch in seen and seen[ch] >= left:
+            left = seen[ch] + 1
+        seen[ch] = right
+        max_len = max(max_len, right - left + 1)
+    return max_len</pre>
+        <p>Time: O(n) &mdash; Space: O(min(n, &Sigma;))</p>
+      </div>
+    </div>
+
+    <div class="card" onclick="toggleCard(this)">
+      <div class="card-header">
+        <span class="question">Merge K sorted lists</span>
+        <span class="badge badge-hard">Hard</span>
+        <span class="chevron">&#9658;</span>
+      </div>
+      <div class="card-body">
+        <p>Push the head of each list into a min-heap. Repeatedly pop the smallest node, append it to the result, and push that node's <code>next</code> (if any) back onto the heap.</p>
+        <pre>import heapq
+def merge_k_lists(lists):
+    heap, dummy = [], ListNode(0)
+    curr = dummy
+    for i, node in enumerate(lists):
+        if node:
+            heapq.heappush(heap, (node.val, i, node))
+    while heap:
+        val, i, node = heapq.heappop(heap)
+        curr.next = node
+        curr = curr.next
+        if node.next:
+            heapq.heappush(heap, (node.next.val, i, node.next))
+    return dummy.next</pre>
+        <p>Time: O(N log K) &mdash; Space: O(K)</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Behavioral Section -->
+  <section id="behavioral">
+    <h2 class="section-title">Behavioral Questions (STAR Method)</h2>
+
+    <div class="card" onclick="toggleCard(this)">
+      <div class="card-header">
+        <span class="question">Tell me about a time you handled a conflict with a teammate</span>
+        <span class="badge badge-medium">Common</span>
+        <span class="chevron">&#9658;</span>
+      </div>
+      <div class="card-body">
+        <p><strong>Situation:</strong> Describe the context briefly.</p>
+        <p><strong>Task:</strong> What was your responsibility?</p>
+        <p><strong>Action:</strong> What specific steps did you take? (Focus here &mdash; 60-70% of your answer)</p>
+        <p><strong>Result:</strong> What was the measurable outcome? What did you learn?</p>
+        <p style="margin-top:0.75rem;font-style:italic;color:#718096">Tip: Show empathy, active listening, and a collaborative resolution.</p>
+      </div>
+    </div>
+
+    <div class="card" onclick="toggleCard(this)">
+      <div class="card-header">
+        <span class="question">Describe a project where you had to learn something new quickly</span>
+        <span class="badge badge-medium">Common</span>
+        <span class="chevron">&#9658;</span>
+      </div>
+      <div class="card-body">
+        <p>Highlight your learning process, the resources you used, how you validated your understanding, and how quickly you became productive.</p>
+        <p style="margin-top:0.75rem;font-style:italic;color:#718096">Tip: Quantify the timeline and the impact your learning had on the project.</p>
+      </div>
+    </div>
+
+    <div class="card" onclick="toggleCard(this)">
+      <div class="card-header">
+        <span class="question">Tell me about a time you failed and what you did about it</span>
+        <span class="badge badge-medium">Common</span>
+        <span class="chevron">&#9658;</span>
+      </div>
+      <div class="card-body">
+        <p>Be honest about the failure. Focus on what you learned and the concrete steps you took to prevent it from happening again.</p>
+        <p style="margin-top:0.75rem;font-style:italic;color:#718096">Tip: Avoid trivial "failures." Show maturity and accountability.</p>
+      </div>
+    </div>
+
+    <div class="card" onclick="toggleCard(this)">
+      <div class="card-header">
+        <span class="question">Why do you want to work here?</span>
+        <span class="badge badge-medium">Common</span>
+        <span class="chevron">&#9658;</span>
+      </div>
+      <div class="card-body">
+        <p>Research the company's mission, products, engineering culture, and recent news. Connect their work to your personal interests and career goals.</p>
+        <p style="margin-top:0.75rem;font-style:italic;color:#718096">Tip: Be specific &mdash; generic answers stand out negatively.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- System Design Section -->
+  <section id="system-design">
+    <h2 class="section-title">System Design</h2>
+
+    <div class="card" onclick="toggleCard(this)">
+      <div class="card-header">
+        <span class="question">Design a URL shortener (e.g. bit.ly)</span>
+        <span class="badge badge-medium">Medium</span>
+        <span class="chevron">&#9658;</span>
+      </div>
+      <div class="card-body">
+        <p><strong>Requirements:</strong> Shorten long URLs, redirect users, handle ~100M URLs, low latency reads.</p>
+        <p><strong>Key decisions:</strong></p>
+        <ul style="margin-left:1.25rem;margin-top:0.4rem">
+          <li>ID generation: Base62 encoding of an auto-incremented ID or a hash (MD5/SHA256, take first 7 chars).</li>
+          <li>Storage: Relational DB or key-value store (Redis / DynamoDB).</li>
+          <li>Read path: Cache popular URLs in Redis (read-heavy workload).</li>
+          <li>Write path: Write to DB, invalidate or warm cache.</li>
+          <li>Scalability: Horizontal scaling behind a load balancer; partitioned DB.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" onclick="toggleCard(this)">
+      <div class="card-header">
+        <span class="question">Design a rate limiter</span>
+        <span class="badge badge-medium">Medium</span>
+        <span class="chevron">&#9658;</span>
+      </div>
+      <div class="card-body">
+        <p><strong>Algorithms:</strong> Token bucket (smooth bursts), leaky bucket (strict rate), sliding window log, sliding window counter.</p>
+        <p><strong>Storage:</strong> Redis with atomic increment + TTL per user/IP key.</p>
+        <p><strong>Distributed:</strong> Use Redis Lua scripts or <code>INCR</code> + <code>EXPIRE</code> to avoid race conditions; sync state across nodes.</p>
+      </div>
+    </div>
+
+    <div class="card" onclick="toggleCard(this)">
+      <div class="card-header">
+        <span class="question">Design a newsfeed system (e.g. Twitter / Facebook)</span>
+        <span class="badge badge-hard">Hard</span>
+        <span class="chevron">&#9658;</span>
+      </div>
+      <div class="card-body">
+        <p><strong>Fan-out approaches:</strong></p>
+        <ul style="margin-left:1.25rem;margin-top:0.4rem">
+          <li><strong>Fan-out on write (push):</strong> Precompute feed on post creation. Fast reads, expensive writes for users with many followers (celebrities).</li>
+          <li><strong>Fan-out on read (pull):</strong> Fetch and merge feeds at read time. Slow reads, cheap writes.</li>
+          <li><strong>Hybrid:</strong> Push for regular users, pull for celebrities.</li>
+        </ul>
+        <p style="margin-top:0.5rem"><strong>Storage:</strong> Posts in object store; feed lists in Redis sorted sets (score = timestamp).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Checklist Section -->
+  <section id="checklist">
+    <h2 class="section-title">Interview-Day Checklist</h2>
+    <div class="progress-wrap">
+      <div class="progress-label" id="progress-label">0 of 0 completed</div>
+      <div class="progress-bar-bg"><div class="progress-bar" id="progress-bar"></div></div>
+    </div>
+    <ul class="checklist" id="checklist-list">
+      <li><input type="checkbox" id="c1" onchange="updateProgress()"><label for="c1">Review your resume and be ready to talk through every bullet point</label></li>
+      <li><input type="checkbox" id="c2" onchange="updateProgress()"><label for="c2">Research the company: products, mission, recent news, engineering blog</label></li>
+      <li><input type="checkbox" id="c3" onchange="updateProgress()"><label for="c3">Prepare 3&ndash;5 STAR stories covering impact, conflict, failure, and leadership</label></li>
+      <li><input type="checkbox" id="c4" onchange="updateProgress()"><label for="c4">Practice coding problems on a whiteboard or plain editor (no autocomplete)</label></li>
+      <li><input type="checkbox" id="c5" onchange="updateProgress()"><label for="c5">Review Big-O complexity for common algorithms and data structures</label></li>
+      <li><input type="checkbox" id="c6" onchange="updateProgress()"><label for="c6">Prepare thoughtful questions to ask your interviewers</label></li>
+      <li><input type="checkbox" id="c7" onchange="updateProgress()"><label for="c7">Get a good night's sleep and eat before the interview</label></li>
+      <li><input type="checkbox" id="c8" onchange="updateProgress()"><label for="c8">Test your audio, video, and internet connection (for remote interviews)</label></li>
+      <li><input type="checkbox" id="c9" onchange="updateProgress()"><label for="c9">Have a pen, paper, and a glass of water nearby</label></li>
+      <li><input type="checkbox" id="c10" onchange="updateProgress()"><label for="c10">Send a thank-you email within 24 hours after the interview</label></li>
+    </ul>
+  </section>
+
+  <!-- Timer Section -->
+  <section id="timer">
+    <h2 class="section-title">Practice Timer</h2>
+    <div id="timer-section">
+      <p style="color:#718096;font-size:0.875rem">Use this to simulate timed coding problems (default: 45 minutes)</p>
+      <div id="timer-display">45:00</div>
+      <div class="timer-controls">
+        <button class="btn-primary" onclick="startTimer()">Start</button>
+        <button class="btn-neutral" onclick="pauseTimer()">Pause</button>
+        <button class="btn-danger"  onclick="resetTimer()">Reset</button>
+      </div>
+      <div style="margin-top:1rem;display:flex;justify-content:center;gap:0.5rem;flex-wrap:wrap">
+        <button class="btn-neutral" onclick="setTimer(20)">20 min</button>
+        <button class="btn-neutral" onclick="setTimer(30)">30 min</button>
+        <button class="btn-neutral" onclick="setTimer(45)">45 min</button>
+        <button class="btn-neutral" onclick="setTimer(60)">60 min</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Notes Section -->
+  <section id="notes">
+    <h2 class="section-title">My Notes</h2>
+    <textarea id="notes-area" placeholder="Jot down key concepts, mistakes to avoid, or anything you want to remember..."></textarea>
+    <div class="notes-actions">
+      <button class="btn-primary" onclick="saveNotes()">Save</button>
+      <button class="btn-neutral" onclick="clearNotes()">Clear</button>
+    </div>
+    <p id="notes-status" style="font-size:0.8rem;color:#718096;margin-top:0.4rem"></p>
+  </section>
+
+</main>
+
+<footer>
+  Interview Prep &mdash; Study smart, stay calm, and show your best self.
+</footer>
+
+<script>
+  // ---------- Accordion ----------
+  function toggleCard(card) {
+    card.classList.toggle('open');
+  }
+
+  // ---------- Checklist progress ----------
+  function updateProgress() {
+    const boxes = document.querySelectorAll('#checklist-list input[type="checkbox"]');
+    const checked = document.querySelectorAll('#checklist-list input[type="checkbox"]:checked').length;
+    const total = boxes.length;
+    const pct = total ? Math.round((checked / total) * 100) : 0;
+    document.getElementById('progress-bar').style.width = pct + '%';
+    document.getElementById('progress-label').textContent = checked + ' of ' + total + ' completed';
+    // Persist
+    const state = Array.from(boxes).map(b => b.checked);
+    localStorage.setItem('checklist', JSON.stringify(state));
+  }
+
+  (function loadChecklist() {
+    const saved = JSON.parse(localStorage.getItem('checklist') || 'null');
+    if (!saved) { updateProgress(); return; }
+    const boxes = document.querySelectorAll('#checklist-list input[type="checkbox"]');
+    boxes.forEach((b, i) => { if (saved[i] !== undefined) b.checked = saved[i]; });
+    updateProgress();
+  })();
+
+  // ---------- Timer ----------
+  let totalSeconds = 45 * 60;
+  let remaining   = totalSeconds;
+  let intervalId  = null;
+
+  function formatTime(s) {
+    const m = Math.floor(s / 60).toString().padStart(2, '0');
+    const sec = (s % 60).toString().padStart(2, '0');
+    return m + ':' + sec;
+  }
+
+  function renderTimer() {
+    document.getElementById('timer-display').textContent = formatTime(remaining);
+  }
+
+  function startTimer() {
+    if (intervalId) return;
+    intervalId = setInterval(() => {
+      if (remaining <= 0) {
+        clearInterval(intervalId);
+        intervalId = null;
+        document.getElementById('timer-display').textContent = 'Time\'s up!';
+        return;
+      }
+      remaining--;
+      renderTimer();
+    }, 1000);
+  }
+
+  function pauseTimer() {
+    clearInterval(intervalId);
+    intervalId = null;
+  }
+
+  function resetTimer() {
+    pauseTimer();
+    remaining = totalSeconds;
+    renderTimer();
+  }
+
+  function setTimer(minutes) {
+    pauseTimer();
+    totalSeconds = minutes * 60;
+    remaining = totalSeconds;
+    renderTimer();
+  }
+
+  // ---------- Notes ----------
+  (function loadNotes() {
+    const saved = localStorage.getItem('interview-notes');
+    if (saved) document.getElementById('notes-area').value = saved;
+  })();
+
+  function saveNotes() {
+    localStorage.setItem('interview-notes', document.getElementById('notes-area').value);
+    const s = document.getElementById('notes-status');
+    s.textContent = 'Saved!';
+    setTimeout(() => { s.textContent = ''; }, 2000);
+  }
+
+  function clearNotes() {
+    document.getElementById('notes-area').value = '';
+    localStorage.removeItem('interview-notes');
+  }
+</script>
+</body>
+</html>
